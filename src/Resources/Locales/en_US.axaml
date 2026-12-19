@@ -987,6 +987,10 @@
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.ExtensionInSameFolder" xml:space="preserve">Ignore *{0} files in the same folder</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.InFolder" xml:space="preserve">Ignore untracked files in this folder</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.SingleFile" xml:space="preserve">Ignore this file only</x:String>
+  <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.InFolderLocal" xml:space="preserve">Ignore this folder locally (.git/info/exclude)</x:String>
+  <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.SelectedFiles" xml:space="preserve">Ignore these {0} files (.gitignore)</x:String>
+  <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.SelectedFilesLocal" xml:space="preserve">Ignore these {0} files locally (.git/info/exclude)</x:String>
+  <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.SingleFileLocal" xml:space="preserve">Ignore this file locally (.git/info/exclude)</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.UntrackedInSameFolder" xml:space="preserve">Ignore all untracked files in the same folder</x:String>
   <x:String x:Key="Text.WorkingCopy.Amend" xml:space="preserve">Amend</x:String>
   <x:String x:Key="Text.WorkingCopy.CanStageTip" xml:space="preserve">You can stage this file now.</x:String>
@@ -1007,6 +1011,7 @@
   <x:String x:Key="Text.WorkingCopy.Conflicts.Resolved" xml:space="preserve">FILE CONFLICTS ARE RESOLVED</x:String>
   <x:String x:Key="Text.WorkingCopy.Conflicts.UseMine" xml:space="preserve">USE MINE</x:String>
   <x:String x:Key="Text.WorkingCopy.Conflicts.UseTheirs" xml:space="preserve">USE THEIRS</x:String>
+  <x:String x:Key="Text.WorkingCopy.IncludeLocallyExcluded" xml:space="preserve">SHOW FILES I EXCLUDED LOCALLY (.git/info/exclude)</x:String>
   <x:String x:Key="Text.WorkingCopy.IncludeUntracked" xml:space="preserve">INCLUDE UNTRACKED FILES</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitHistories" xml:space="preserve">NO RECENT INPUT MESSAGES</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitTemplates" xml:space="preserve">NO COMMIT TEMPLATES</x:String>

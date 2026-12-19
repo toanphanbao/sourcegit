@@ -29,6 +29,7 @@ namespace SourceGit.Models
                 {
                     case ChangeState.Added:
                     case ChangeState.Untracked:
+                    case ChangeState.Ignored:
                         _extra = "--no-index";
                         _orgPath = "/dev/null";
                         break;

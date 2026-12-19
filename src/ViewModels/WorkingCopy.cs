@@ -39,6 +39,19 @@ namespace SourceGit.ViewModels
             }
         }
 
+        public bool IncludeIgnored
+        {
+            get => _repo.IncludeIgnored;
+            set
+            {
+                if (_repo.IncludeIgnored != value)
+                {
+                    _repo.IncludeIgnored = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
         public bool HasRemotes
         {
             get => _hasRemotes;
@@ -283,7 +296,7 @@ namespace SourceGit.ViewModels
                 if (!canSwitchDirectly)
                     continue;
 
-                if (c.WorkTree == Models.ChangeState.Untracked || c.Index == Models.ChangeState.Added)
+                if (c.WorkTree is Models.ChangeState.Untracked or Models.ChangeState.Ignored || c.Index == Models.ChangeState.Added)
                     continue;
 
                 canSwitchDirectly = false;
@@ -726,12 +739,16 @@ namespace SourceGit.ViewModels
 
         private async Task<List<Models.Change>> GetCanStageChangesAsync(List<Models.Change> changes)
         {
+            // `git add` refuses ignored paths and would fail the whole batch.
             if (!HasUnsolvedConflicts)
-                return changes;
+                return changes.FindAll(x => x.WorkTree != Models.ChangeState.Ignored);
 
             var outs = new List<Models.Change>();
             foreach (var c in changes)
             {
+                if (c.WorkTree == Models.ChangeState.Ignored)
+                    continue;
+
                 if (c.IsConflicted)
                 {
                     var isResolved = c.ConflictReason switch

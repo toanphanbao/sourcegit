@@ -18,6 +18,7 @@
         Copied,
         Untracked,
         Conflicted,
+        Ignored,
     }
 
     public enum ConflictReason
@@ -89,7 +90,8 @@
             "Renamed",
             "Copied",
             "Untracked",
-            "Conflict"
+            "Conflict",
+            "Ignored"
         ];
         private static readonly string[] CONFLICT_MARKERS =
         [

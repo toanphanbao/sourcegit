@@ -99,6 +99,12 @@ namespace SourceGit.Models
             set;
         } = false;
 
+        public bool IncludeIgnoredInLocalChanges
+        {
+            get;
+            set;
+        } = false;
+
         public bool EnableForceOnFetch
         {
             get;

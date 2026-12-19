@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Threading.Tasks;
@@ -45,17 +47,27 @@ namespace SourceGit.ViewModels
             ProgressDescription = "Adding Ignored File(s) ...";
 
             var file = _selectedStorageFile.FullPath;
-            if (!File.Exists(file))
+            var comment = $"# added on {DateTime.Now.ToString("dd MMM yyyy HH:mm", CultureInfo.InvariantCulture)}";
+            // Blank lines around the block keep lines that other tools append from joining our "# added on" block.
+            string[] block = [comment, _pattern, ""];
+            var org = File.Exists(file) ? await File.ReadAllTextAsync(file) : string.Empty;
+            if (org.Length == 0)
             {
-                await File.WriteAllLinesAsync(file!, [_pattern]);
+                Directory.CreateDirectory(Path.GetDirectoryName(file)!); // .git/info may not exist
+                await File.WriteAllLinesAsync(file, block);
+            }
+            else if (!org.EndsWith('\n'))
+            {
+                // First "" ends the last existing line, second "" is the blank separator.
+                await File.AppendAllLinesAsync(file, ["", "", .. block]);
+            }
+            else if (org.EndsWith("\n\n") || org.EndsWith("\n\r\n"))
+            {
+                await File.AppendAllLinesAsync(file, block); // already ends with a blank line
             }
             else
             {
-                var org = await File.ReadAllTextAsync(file);
-                if (!org.EndsWith('\n'))
-                    await File.AppendAllLinesAsync(file, ["", _pattern]);
-                else
-                    await File.AppendAllLinesAsync(file, [_pattern]);
+                await File.AppendAllLinesAsync(file, ["", .. block]);
             }
 
             _repo.MarkWorkingCopyDirtyManually();

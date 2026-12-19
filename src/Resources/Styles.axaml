@@ -1323,6 +1323,15 @@
   <Style Selector="ToggleButton.toggle_untracked:pointerover /template/ Path#PART_IndicatorIcon">
     <Setter Property="Opacity" Value="1"/>
   </Style>
+  <Style Selector="ToggleButton.toggle_ignored /template/ Path#PART_IndicatorIcon">
+    <Setter Property="Data" Value="{StaticResource Icons.GitIgnore}"/>
+    <Setter Property="Opacity" Value=".4"/>
+  </Style>
+  <Style Selector="ToggleButton.toggle_ignored:checked /template/ Path#PART_IndicatorIcon">
+    <Setter Property="Data" Value="{StaticResource Icons.GitIgnore}"/>
+    <Setter Property="Fill" Value="{DynamicResource Brush.Accent}"/>
+    <Setter Property="Opacity" Value="1"/>
+  </Style>
 
   <Style Selector="Slider">
     <Style.Resources>

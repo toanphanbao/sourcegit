@@ -10,7 +10,7 @@ namespace SourceGit.Views
 {
     public class ChangeStatusIcon : Control
     {
-        private static readonly string[] INDICATOR = ["?", "±", "T", "+", "−", "➜", "❏", "★", "!"];
+        private static readonly string[] INDICATOR = ["?", "±", "T", "+", "−", "➜", "❏", "★", "!", "I"];
         private static readonly Color[] COLOR =
         [
             Colors.Transparent,
@@ -22,6 +22,7 @@ namespace SourceGit.Views
             Colors.Goldenrod,
             Colors.LimeGreen,
             Colors.OrangeRed,
+            Colors.Gray,
         ];
 
         public static readonly DirectProperty<ChangeStatusIcon, bool> IsUnstagedChangeProperty =

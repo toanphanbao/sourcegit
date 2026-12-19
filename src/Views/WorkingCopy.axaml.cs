@@ -305,6 +305,24 @@ namespace SourceGit.Views
             e.Handled = true;
         }
 
+        // One-click ignore: skips the storage picker and writes straight to .gitignore (root) or .git/info/exclude.
+        private static MenuItem CreateDirectIgnoreMenuItem(ViewModels.Repository repo, string header, string pattern, bool localOnly)
+        {
+            var item = new MenuItem();
+            item.Header = header;
+            item.Click += async (_, e) =>
+            {
+                if (repo.CanCreatePopup())
+                {
+                    var popup = new ViewModels.AddToIgnore(repo, pattern);
+                    popup.SelectedStorageFile = localOnly ? popup.StorageFiles.Find(x => x.IsLocalOnly) : popup.StorageFiles[0];
+                    await repo.ShowAndStartPopupAsync(popup);
+                }
+                e.Handled = true;
+            };
+            return item;
+        }
+
         private ContextMenu CreateContextMenuForUnstagedChanges(ViewModels.WorkingCopy vm, string selectedSingleFolder)
         {
             var repo = vm.Repository;
@@ -485,7 +503,7 @@ namespace SourceGit.Views
                     var assumeUnchanged = new MenuItem();
                     assumeUnchanged.Header = App.Text("FileCM.AssumeUnchanged");
                     assumeUnchanged.Icon = this.CreateMenuIcon("Icons.File.Ignore");
-                    assumeUnchanged.IsVisible = change.WorkTree != Models.ChangeState.Untracked;
+                    assumeUnchanged.IsVisible = change.WorkTree is not (Models.ChangeState.Untracked or Models.ChangeState.Ignored);
                     assumeUnchanged.Click += async (_, e) =>
                     {
                         var log = repo.CreateLog("Assume File Unchanged");
@@ -520,6 +538,7 @@ namespace SourceGit.Views
                                 e.Handled = true;
                             };
                             addToIgnore.Items.Add(ignoreFolder);
+                            addToIgnore.Items.Add(CreateDirectIgnoreMenuItem(repo, App.Text("WorkingCopy.AddToGitIgnore.InFolderLocal"), $"{selectedSingleFolder}/", true));
                         }
                         else
                         {
@@ -533,6 +552,8 @@ namespace SourceGit.Views
                                 e.Handled = true;
                             };
                             addToIgnore.Items.Add(singleFile);
+
+                            addToIgnore.Items.Add(CreateDirectIgnoreMenuItem(repo, App.Text("WorkingCopy.AddToGitIgnore.SingleFileLocal"), change.Path, true));
 
                             if (!string.IsNullOrEmpty(extension))
                             {
@@ -592,6 +613,7 @@ namespace SourceGit.Views
                             e.Handled = true;
                         };
                         addToIgnore.Items.Add(ignoreFolder);
+                        addToIgnore.Items.Add(CreateDirectIgnoreMenuItem(repo, App.Text("WorkingCopy.AddToGitIgnore.InFolderLocal"), $"{selectedSingleFolder}/", true));
 
                         menu.Items.Add(addToIgnore);
                         hasExtra = true;
@@ -907,6 +929,21 @@ namespace SourceGit.Views
                 menu.Items.Add(stash);
                 menu.Items.Add(patch);
 
+                if (!hasSelectedFolder && selectedUnstaged.TrueForAll(x => x.WorkTree == Models.ChangeState.Untracked))
+                {
+                    // One pattern per selected file, written in a single append.
+                    var patterns = string.Join(Environment.NewLine, selectedUnstaged.ConvertAll(x => x.Path));
+
+                    var addToIgnore = new MenuItem();
+                    addToIgnore.Header = App.Text("WorkingCopy.AddToGitIgnore");
+                    addToIgnore.Icon = this.CreateMenuIcon("Icons.GitIgnore");
+                    addToIgnore.Items.Add(CreateDirectIgnoreMenuItem(repo, App.Text("WorkingCopy.AddToGitIgnore.SelectedFiles", selectedUnstaged.Count), patterns, false));
+                    addToIgnore.Items.Add(CreateDirectIgnoreMenuItem(repo, App.Text("WorkingCopy.AddToGitIgnore.SelectedFilesLocal", selectedUnstaged.Count), patterns, true));
+
+                    menu.Items.Add(new MenuItem() { Header = "-" });
+                    menu.Items.Add(addToIgnore);
+                }
+
                 if (hasSelectedFolder)
                 {
                     var ignoreFolder = new MenuItem();
@@ -922,6 +959,7 @@ namespace SourceGit.Views
                     addToIgnore.Header = App.Text("WorkingCopy.AddToGitIgnore");
                     addToIgnore.Icon = this.CreateMenuIcon("Icons.GitIgnore");
                     addToIgnore.Items.Add(ignoreFolder);
+                    addToIgnore.Items.Add(CreateDirectIgnoreMenuItem(repo, App.Text("WorkingCopy.AddToGitIgnore.InFolderLocal"), $"{selectedSingleFolder}/", true));
 
                     var history = new MenuItem();
                     history.Header = App.Text("DirHistories");

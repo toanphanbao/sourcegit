@@ -285,6 +285,20 @@ namespace SourceGit.ViewModels
             }
         }
 
+        public bool IncludeIgnored
+        {
+            get => _uiStates.IncludeIgnoredInLocalChanges;
+            set
+            {
+                if (value != _uiStates.IncludeIgnoredInLocalChanges)
+                {
+                    _uiStates.IncludeIgnoredInLocalChanges = value;
+                    OnPropertyChanged();
+                    RefreshWorkingCopyChanges();
+                }
+            }
+        }
+
         public bool IsSearchingCommits
         {
             get => _isSearchingCommits;
@@ -1334,7 +1348,11 @@ namespace SourceGit.ViewModels
                     .GetResultAsync()
                     .ConfigureAwait(false);
 
+                if (_uiStates.IncludeIgnoredInLocalChanges)
+                    changes.AddRange(await new Commands.QueryLocallyExcludedFiles(FullPath, GitDir).GetResultAsync().ConfigureAwait(false));
+
                 changes.Sort((l, r) => Models.NumericSort.Compare(l.Path, r.Path));
+                var realChangesCount = changes.FindAll(x => x.WorkTree != Models.ChangeState.Ignored).Count; // ignored files are not local changes
 
                 Dispatcher.UIThread.Invoke(() =>
                 {
@@ -1342,9 +1360,9 @@ namespace SourceGit.ViewModels
                         return;
 
                     _workingCopy.SetData(changes);
-                    LocalChangesCount = changes.Count;
+                    LocalChangesCount = realChangesCount;
                     OnPropertyChanged(nameof(InProgressContext));
-                    GetOwnerPage()?.ChangeDirtyState(Models.DirtyState.HasLocalChanges, changes.Count == 0);
+                    GetOwnerPage()?.ChangeDirtyState(Models.DirtyState.HasLocalChanges, realChangesCount == 0);
                 });
             }, token);
         }

@@ -64,7 +64,7 @@ namespace SourceGit.Commands
             {
                 foreach (var c in changes)
                 {
-                    if (c.WorkTree == Models.ChangeState.Untracked || c.WorkTree == Models.ChangeState.Added)
+                    if (c.WorkTree is Models.ChangeState.Untracked or Models.ChangeState.Added or Models.ChangeState.Ignored)
                     {
                         var fullPath = Path.Combine(repo, c.Path);
                         if (Directory.Exists(fullPath))
